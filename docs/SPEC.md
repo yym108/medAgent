@@ -156,7 +156,7 @@ cmd/
 
 ## 7. 设计约束
 
-1. **Go 1.22，零外部依赖**——仅标准库（HTTP 用 `net/http` 1.22 增强路由）。
+1. **Go 1.25.0，零外部依赖**——仅标准库（HTTP 用 `net/http` 增强路由）。
 2. **LLM 必须支持多工具 function calling**——agent 循环用 `tool_choice=required`；急症守护用单工具强制 tool-use。
 3. **唯一公开包 `agent`**——所有对外交互通过 HTTP/JSON 或 Go 库调用；决策内部细节封装在 `internal/`。
 4. **会话内存持有**——无内置持久化；重启丢失，持久化由后端通过 `/record` 导出后自行负责。

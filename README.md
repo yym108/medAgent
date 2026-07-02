@@ -5,7 +5,7 @@
 > **架构说明**：内部决策引擎已从「固定状态机 + 多 agent」改造为**单 agent 工具循环**（LLM 每步必选一个工具，`tool_choice=required`）；副作用（检验/购药）仍经 HTTP 让出给后端执行、回填后续跑，因此**外部端点与 `Step.kind` 契约完全不变**。
 
 - **唯一公开包** `agent`（导入路径 `medagent/agent`，Go module 仍为 `medagent`），以 HTTP/JSON 对外；底层决策层在 `internal/`，外部不可见、不可直接调用。
-- **Go 1.22，零外部依赖**（仅标准库）。
+- **Go 1.25.0，零外部依赖**（仅标准库）。
 - 多轮会话按 `session_id` 内存持有（带 TTL 回收）；持久化由后端负责（`GET /record` 导出后存库）。
 
 > 本仓库最初的完整系统设计见 `docs/files/无人医院_AI系统_实现规格.md`（方案 A）。该设计已**部分过时**——当前实现把编排收进了本模块、用 HTTP 替代了 MCP/卡片、未实现 Saga/总计时等。逐项对照见该文件顶部的「实现现状批注」。本 README 描述的是**当前真实形态**。
@@ -132,9 +132,16 @@ MEDAGENT_REAL_LLM=1 OPENAI_API_KEY=… go test . -run TestRealConsultFlow -v   #
 
 ## 技术约束
 
-- Go 1.22；零外部依赖（HTTP 用标准库 `net/http` 增强路由）。
+- Go 1.25.0；零外部依赖（HTTP 用标准库 `net/http` 增强路由）。
 - 选用的 LLM 必须支持多工具 function calling（agent 循环用 `tool_choice=required` 每步选一个工具；急症守护用单工具强制 tool-use）。
 - **模型接入测试状态**：目前**仅 `openai` 接口（含 OpenAI 兼容中转，以 `gpt-5.5` / `gpt-5.4-mini` 实测）经过端到端测试**；`deepseek`、`qwen` 接入已实现但**未经测试**，使用前请自行验证。另：购药盒数计算依赖模型能力——`gpt-5.5` 能据规格正确算盒数，较弱模型可能返回 0（系统兜底为 1 盒并记 `warn`）。
 - 日志含医患对话（医疗数据），落点与脱敏由后端决定；`./logs/` 已 gitignore。
 
 更多见 `docs/后端接入指南.md`（接入）与 `docs/files/无人医院_AI系统_实现规格.md`（原设计 + 现状批注）。
+
+---
+
+## 关联仓库
+
+- **Frontend**: https://github.com/neu-software-practice/neuhis-agent-front
+- **Backend**: https://github.com/neu-software-practice/software-practice-backend
