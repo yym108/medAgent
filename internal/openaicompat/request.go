@@ -25,10 +25,7 @@ func buildRequest(req ai.CompletionRequest, model string) chatRequest {
 				Parameters:  req.Schema.JSON,
 			},
 		}},
-		ToolChoice: toolChoice{
-			Type:     "function",
-			Function: toolChoiceFunction{Name: req.Schema.Name},
-		},
+		ToolChoice: "required",
 	}
 }
 

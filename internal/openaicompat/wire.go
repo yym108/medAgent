@@ -8,7 +8,7 @@ type chatRequest struct {
 	Model      string        `json:"model"`
 	Messages   []wireMessage `json:"messages"`
 	Tools      []tool        `json:"tools"`
-	ToolChoice toolChoice    `json:"tool_choice"`
+	ToolChoice string        `json:"tool_choice"`
 }
 
 // chatLoopRequest 是 agent 多工具循环的请求体：开放多个工具，tool_choice 用字符串
@@ -53,14 +53,6 @@ type toolFunction struct {
 	Parameters  json.RawMessage `json:"parameters"`
 }
 
-type toolChoice struct {
-	Type     string             `json:"type"` // 固定 "function"
-	Function toolChoiceFunction `json:"function"`
-}
-
-type toolChoiceFunction struct {
-	Name string `json:"name"`
-}
 
 // ── 响应 wire 结构 ──
 

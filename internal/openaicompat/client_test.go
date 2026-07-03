@@ -76,7 +76,7 @@ func TestComplete_SendsForcedToolUseRequest(t *testing.T) {
 	if len(sent.Messages) != 2 || sent.Messages[0].Role != "system" || sent.Messages[1].Content != "快照\n\n患者轮" {
 		t.Errorf("messages = %+v", sent.Messages)
 	}
-	if sent.ToolChoice.Function.Name != "triage_decision" {
+	if sent.ToolChoice != "required" {
 		t.Errorf("tool_choice = %+v", sent.ToolChoice)
 	}
 }

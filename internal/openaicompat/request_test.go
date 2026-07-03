@@ -39,7 +39,7 @@ func TestBuildRequest_SystemFirstAndForcedToolChoice(t *testing.T) {
 	if string(got.Tools[0].Function.Parameters) != `{"type":"object"}` {
 		t.Errorf("parameters = %s", got.Tools[0].Function.Parameters)
 	}
-	if got.ToolChoice.Type != "function" || got.ToolChoice.Function.Name != "triage_decision" {
+	if got.ToolChoice != "required" {
 		t.Errorf("tool_choice = %+v", got.ToolChoice)
 	}
 }
