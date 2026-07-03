@@ -70,7 +70,11 @@ POST /sessions                      → {session_id}
 DEEPSEEK_API_KEY=<your_key> go run ./cmd/server -provider deepseek
 # 第三方中转/自建网关：
 OPENAI_API_KEY=<key> go run ./cmd/server -provider openai -base-url https://your-gateway/v1 -model <model>
+# 性能测试固定流程：不需要 API key，不调用 LLM
+go run ./cmd/server -fixed-flow
 ```
+
+`-fixed-flow` 会让每个 session 固定返回 `ASK → NEED_TESTS → DRUG_QUERY → PURCHASE → DONE`，`/vitals` 固定返回 `OK`，用于压测后端链路时排除大模型延迟与路线波动。
 
 **驱动一次诊疗**（curl 走 HTTP；患者发言由你的前端/后端转发）：
 

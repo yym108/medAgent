@@ -79,7 +79,7 @@ func (s *Service) guarded(ctx context.Context, sess *session, ev ai.Event, main 
 func (s *Service) emergency(sess *session, reason string) Step {
 	sess.addTurn("emergency", reason)
 	sess.status = stClosed
-	sess.record.Outcome = nil  // 急症终止：清掉可能已被 finish 写入的完成态，避免记录不一致
+	sess.record.Outcome = nil // 急症终止：清掉可能已被 finish 写入的完成态，避免记录不一致
 	sess.snap.Diagnosis = nil // 同步清理快照中的诊断
 	t := nowSec()
 	sess.record.EndedAt = &t
@@ -110,6 +110,9 @@ func cloneSnapshot(s ai.Snapshot) ai.Snapshot {
 
 // ReportVitals 上报体征并触发守护评估。守护可能等到其 LLM 调用返回，调用方须通过 ctx 传 deadline 以防慢守护拖住会话。
 func (s *Service) ReportVitals(ctx context.Context, id string, vitals map[string]any) (Step, error) {
+	if s.cfg.FixedFlow {
+		return s.fixedReportVitals(ctx, id, vitals)
+	}
 	sess, err := s.get(id)
 	if err != nil {
 		return Step{}, err

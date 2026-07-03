@@ -12,6 +12,9 @@ import (
 // PatientSay 处理患者发言：未开始时作首条 user 消息（并入资料/历史前缀），
 // 等待 ask_patient 回答时作 tool 结果回填；随后推进 agent 循环。
 func (s *Service) PatientSay(ctx context.Context, id, message string) (Step, error) {
+	if s.cfg.FixedFlow {
+		return s.fixedPatientSay(ctx, id, message)
+	}
 	sess, err := s.get(id)
 	if err != nil {
 		return Step{}, err
@@ -52,6 +55,9 @@ func (s *Service) PatientSay(ctx context.Context, id, message string) (Step, err
 
 // SupplyTestResults 回填检验结果（响应 NEED_TESTS 后）作为 order_test 的 tool 结果，并续跑。
 func (s *Service) SupplyTestResults(ctx context.Context, id string, results []TestResult) (Step, error) {
+	if s.cfg.FixedFlow {
+		return s.fixedSupplyTestResults(ctx, id, results)
+	}
 	sess, err := s.get(id)
 	if err != nil {
 		return Step{}, err
@@ -85,6 +91,9 @@ func (s *Service) SupplyTestResults(ctx context.Context, id string, results []Te
 
 // SupplyDrugInfo 回填药品规格（响应 DRUG_QUERY 后）作为 query_drug_spec 的 tool 结果，并续跑。
 func (s *Service) SupplyDrugInfo(ctx context.Context, id string, infos []DrugInfo) (Step, error) {
+	if s.cfg.FixedFlow {
+		return s.fixedSupplyDrugInfo(ctx, id, infos)
+	}
 	sess, err := s.get(id)
 	if err != nil {
 		return Step{}, err
@@ -122,6 +131,9 @@ func (s *Service) SupplyDrugInfo(ctx context.Context, id string, infos []DrugInf
 // SupplyPurchaseResult 回报购药结果（响应 PURCHASE 后）作为 purchase_drug 的 tool 结果，并续跑。
 // 拒绝（bought=false）记入 Refusals，模型据回填结果给最终医嘱。
 func (s *Service) SupplyPurchaseResult(ctx context.Context, id string, results []DrugPurchase) (Step, error) {
+	if s.cfg.FixedFlow {
+		return s.fixedSupplyPurchaseResult(ctx, id, results)
+	}
 	sess, err := s.get(id)
 	if err != nil {
 		return Step{}, err

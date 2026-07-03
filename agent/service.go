@@ -48,6 +48,7 @@ type session struct {
 	purchased        bool         // 已走过购药回报，防 resume 二次购药
 	tested           bool         // 已开过检验，防二次开检验
 	drugInfoSupplied bool         // 已回填药品规格
+	fixedStage       int          // FixedFlow 模式的脚本进度
 	lastPromptTokens int          // 上一步 provider 返回的真实输入 token（压缩阈值用）
 	record           SessionRecord
 	lastActive       time.Time // 由 sess.mu 保护；reapOnce 用 TryLock 读

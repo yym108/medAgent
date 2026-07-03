@@ -10,6 +10,9 @@ import (
 )
 
 func New(cfg Config) (*Service, error) {
+	if cfg.FixedFlow {
+		return newService(cfg, nil, nil), nil
+	}
 	if cfg.APIKey == "" || cfg.Model == "" {
 		return nil, fmt.Errorf("medagent: APIKey 与 Model 必填")
 	}
